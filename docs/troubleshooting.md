@@ -122,3 +122,7 @@ when `distribution.json` was written, so CloudFront sent unsigned requests.
 ## 20. Verify script picked a failed run
 **Cause:** assumed `list-task-executions` is ordered (`[-1]`).
 **Fix:** filter: `TaskExecutions[?Status=='SUCCESS'] | [0].Status`.
+
+## 21. CLI ran as the wrong IAM user / secret key exposed
+**Cause:** `aws configure --profile lab` was re-run for another project, overwriting yousef's keys with devops-lab's. Then a new secret key was pasted into a chat.
+**Fix:** moved devops-lab keys to a `devops` profile with `aws configure set ... "$(aws configure get ...)"` (never displayed); rotated yousef's key via CLI (`read ID SECRET <<< "$(aws iam create-access-key ...)"`), verified with `sts get-caller-identity`, then deleted the exposed key. Always run `aws sts get-caller-identity` when something is "AccessDenied" or "does not exist".
